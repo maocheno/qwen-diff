@@ -1,0 +1,65 @@
+### model
+model_name_or_path: /data/share/250911/gyh
+image_max_pixels: 262144
+video_max_pixels: 16384
+train_from_scratch: false
+trust_remote_code: true
+### method
+stage: sft
+do_train: true
+finetuning_type: full
+freeze_vision_tower: true
+freeze_multi_modal_projector: true
+freeze_language_model: false
+deepspeed: examples/deepspeed/ds_z2_config.json  # choices: [ds_z0_config.json, ds_z2_config.json, ds_z3_config.json]
+
+### dataset
+dataset: mllm_sft_500k
+template: qwen3_vl_nothink
+cutoff_len: 16384
+max_samples: 1000000
+media_dir: /efs/share/250911/guyh29/merged_images_no_llava_ov
+overwrite_cache: false # work only with tokenized_path not set
+use_fast_tokenizer: false
+preprocessing_num_workers: 64
+tokenized_path: /efs/share/250911/qwen3vl/train_val_twotask
+dataloader_num_workers: 4
+
+### block diffusion & distillation
+block_length: 4
+noise_range: [0.5, 1.0]      # [1.0, 1.0] = full-mask (all response tokens masked)
+train_on_padding: false
+neat_packing: true
+block_diffusion_packing: true
+
+### output
+output_dir: /efs/share/250911/gyhmodel
+logging_steps: 10
+save_steps: 300
+save_total_limit: 10
+plot_loss: true
+overwrite_output_dir: true
+save_only_model: false
+report_to: tensorboard  # choices: [none, wandb, tensorboard, swanlab, mlflow]
+
+### train
+run_name: QWEN_blk4
+include_effective_tokens_per_second: true
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 2
+learning_rate: 1.0e-5
+num_train_epochs: 3.0
+lr_scheduler_type: constant_with_warmup
+warmup_ratio: 0.1
+bf16: True
+ddp_timeout: 180000000
+#resume_from_checkpoint: /data/share/250911/qwen3vl/LlamaFactory/saves/qwen3-8b/full/sft/checkpoint-9000
+
+### eval
+# per_device_eval_batch_size: 1
+# eval_dataset: chartqa_val,mmmu_validation
+# eval_strategy: steps
+# eval_steps: 300
+# load_best_model_at_end: true
+# metric_for_best_model: eval_loss
+# greater_is_better: false
